@@ -5,7 +5,10 @@
       "Bash(chmod:*)",
       "Bash(docker-compose:*)",
       "Bash(docker compose:*)",
-      "Bash(powershell.exe:*)"
+      "Bash(powershell.exe:*)",
+      "Bash(./deploy-to-pwd.sh)",
+      "Bash(dos2unix:*)",
+      "Bash(tar:*)"
     ],
     "deny": [],
     "ask": []

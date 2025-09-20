@@ -1,0 +1,100 @@
+services:
+  # PostgreSQL Database (Development)
+  postgres_dev:
+    image: postgres:15-alpine
+    container_name: cover_designer_postgres_dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: appointment_scheduler_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: devpassword123
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - cover_designer_dev_network
+
+  # Redis Cache (Development)
+  redis_dev:
+    image: redis:7-alpine
+    container_name: cover_designer_redis_dev
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_dev_data:/data
+    ports:
+      - "6380:6379"
+    networks:
+      - cover_designer_dev_network
+
+  # Flask Application (Development)
+  app_dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: cover_designer_app_dev
+    restart: unless-stopped
+    environment:
+      FLASK_ENV: development
+      FLASK_DEBUG: 1
+      DATABASE_URL: postgresql://postgres:devpassword123@postgres_dev:5432/appointment_scheduler_dev
+      REDIS_URL: redis://redis_dev:6379/0
+      SECRET_KEY: dev-secret-key-not-for-production
+      JWT_SECRET_KEY: dev-jwt-secret-not-for-production
+    volumes:
+      - .:/app
+      - app_dev_logs:/app/logs
+    ports:
+      - "5001:5000"
+    networks:
+      - cover_designer_dev_network
+    depends_on:
+      - postgres_dev
+      - redis_dev
+    command: python app.py
+
+  # pgAdmin (Database Management)
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: cover_designer_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@coverdesigner.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    ports:
+      - "5050:80"
+    networks:
+      - cover_designer_dev_network
+    depends_on:
+      - postgres_dev
+
+  # Redis Commander (Redis Management)
+  redis_commander:
+    image: rediscommander/redis-commander:latest
+    container_name: cover_designer_redis_commander
+    restart: unless-stopped
+    environment:
+      REDIS_HOSTS: local:redis_dev:6379
+    ports:
+      - "8081:8081"
+    networks:
+      - cover_designer_dev_network
+    depends_on:
+      - redis_dev
+
+networks:
+  cover_designer_dev_network:
+    driver: bridge
+
+volumes:
+  postgres_dev_data:
+    driver: local
+  redis_dev_data:
+    driver: local
+  app_dev_logs:
+    driver: local
+  pgadmin_data:
+    driver: local

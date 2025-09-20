@@ -52,7 +52,7 @@ services:
     depends_on:
       - postgres_dev
       - redis_dev
-    command: python app.py
+    command: python app_simple.py
 
   # pgAdmin (Database Management)
   pgadmin:

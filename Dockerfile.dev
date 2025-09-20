@@ -40,4 +40,4 @@ RUN mkdir -p /app/logs
 EXPOSE 5000
 
 # Run application
-CMD ["python", "app.py"]
+CMD ["python", "app_simple.py"]

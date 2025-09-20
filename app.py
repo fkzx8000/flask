@@ -67,10 +67,10 @@ def create_app():
 
     # Rate limiting
     limiter = Limiter(
-        app,
         key_func=get_remote_address,
         default_limits=["200 per day", "50 per hour"]
     )
+    limiter.init_app(app)
 
     # Caching
     cache = Cache(app)
@@ -254,8 +254,12 @@ def health_check():
     # Check Redis connection (if configured)
     redis_status = 'healthy'
     try:
-        if cache.cache._write_client:
+        if hasattr(cache, 'cache') and hasattr(cache.cache, '_write_client'):
             cache.cache._write_client.ping()
+        else:
+            # Try simple cache operation
+            cache.set('health_check', 'ok', timeout=1)
+            cache.get('health_check')
     except Exception as e:
         redis_status = f'unhealthy: {str(e)}'
 
